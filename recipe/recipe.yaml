@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
+schema_version: 1
+
+context:
+  name: robocorp-workitems
+  version: "1.6.0"
+
+package:
+  name: ${{ name|lower }}
+  version: ${{ version }}
+
+source:
+  url: https://files.pythonhosted.org/packages/source/r/robocorp-workitems/robocorp_workitems-${{ version }}.tar.gz
+  sha256: af205e420ac7aa45f13ad759ce999ef33eb6210e9aa4edba574e8436f8bf60b7
+
+build:
+  number: 1
+  noarch: python
+  script:
+    - if: win
+      then: echo f | xcopy /f /y /S %RECIPE_DIR%\README.md %SRC_DIR%\README.md
+    - if: unix
+      then: cp -R ${{ RECIPE_DIR }}/README.md ${{ SRC_DIR }}/README.md
+    - ${{ PYTHON }} -m pip install . -vv
+
+requirements:
+  host:
+    - python ${{ python_min }}.*
+    - poetry-core
+    - pip
+  run:
+    - marshmallow
+    - python >=${{ python_min }}
+    - robocorp-tasks >=1,<5
+    - requests >=2.28.2
+    - tenacity >=8.0.1
+    - dataclasses-json >=0.6.7,<0.7.0
+    - python-dateutil >=2.8.2,<3.0.0
+
+tests:
+  - python:
+      imports:
+        - robocorp.workitems
+      pip_check: true
+      python_version:
+        - ${{ python_min }}.*
+        - "*"
+about:
+  summary: Robocorp Work Items library
+  license: Apache-2.0
+  license_file: LICENSE
+  homepage: https://github.com/robocorp/robocorp/
+
+extra:
+  recipe-maintainers:
+    - rxm7706
+    - zaigner
